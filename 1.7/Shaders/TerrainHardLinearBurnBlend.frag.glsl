@@ -1,7 +1,7 @@
 #version 450
 #include "RotationUtil.glsl"
 
-layout(location = 0) in vec2 vColor;
+layout(location = 0) in vec4 vColor;
 layout(location = 1) in vec2 vUv; // object-space XZ
 
 layout(location = 0) out vec4 outColor;
