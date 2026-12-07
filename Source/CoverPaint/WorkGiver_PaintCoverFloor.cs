@@ -98,7 +98,7 @@ public class WorkGiver_PaintCoverFloor : WorkGiver_Scanner
 			return false;
 		}
 		var designation = pawn.Map.designationManager.DesignationAt(c, NAF_DefOf.NAF_PaintCoverFloor);
-		if (designation?.colorDef is null || pawn.Map.terrainGrid.ColorAt(c) == designation.colorDef ||
+		if (designation?.colorDef is null || pawn.Map.terrainGrid.CoverColorAt(pawn.Map, c) == designation.colorDef ||
 		    pawn.Map.designationManager.DesignationAt(c, NAF_DefOf.NAF_PaintCoverFloor) is null ||
 		    pawn.Map.designationManager.DesignationAt(c, DesignationDefOf.RemoveFloor) is not null ||
 		    pawn.Map.designationManager.DesignationAt(c, NAF_DefOf.NAF_RemovePaintCoverFloor) is not null ||
