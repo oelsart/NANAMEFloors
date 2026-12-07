@@ -32,8 +32,20 @@ public static class NAF_DefOf
   public static ShaderDef TerrainFadeRoughLinearBurnBlend;
   
   public static ShaderDef WaterDepthBlend;
+  
+  public static DesignationDef NAF_PaintCoverFloor;
+  
+  public static DesignationDef NAF_RemovePaintCoverFloor;
+  
+  [DefAlias("NAF_RemovePaintCoverFloor")]
+  public static JobDef Job_RemovePaintCoverFloor;
+  
+  [DefAlias("NAF_PaintCoverFloor")]
+  public static JobDef Job_PaintCoverFloor;
 
   public static KeyBindingDef NAF_Designator_RotateLeft;
 
   public static KeyBindingDef NAF_Designator_RotateRight;
+
+  public static KeyBindingDef NAF_Designator_PaintCoverFloor;
 }

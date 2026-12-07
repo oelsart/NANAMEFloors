@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <WorkGiverDef>
+    <defName>NAF_PaintCoverFloor</defName>
+    <label>paint cover floor</label>
+    <giverClass>NanameFloors.WorkGiver_PaintCoverFloor</giverClass>
+    <workType>Art</workType>
+    <priorityInType>200</priorityInType>
+    <verb>paint</verb>
+    <gerund>painting</gerund>
+    <scanThings>false</scanThings>
+    <scanCells>true</scanCells>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <canBeDoneByMechs>false</canBeDoneByMechs>
+  </WorkGiverDef>
+
+  <WorkGiverDef>
+    <defName>NAF_RemovePaintCoverFloor</defName>
+    <label>remove cover floor paint</label>
+    <giverClass>NanameFloors.WorkGiver_RemovePaintCoverFloor</giverClass>
+    <workType>Art</workType>
+    <priorityInType>202</priorityInType>
+    <verb>remove paint</verb>
+    <gerund>removing paint from</gerund>
+    <scanThings>false</scanThings>
+    <scanCells>true</scanCells>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <canBeDoneByMechs>false</canBeDoneByMechs>
+  </WorkGiverDef>
+  
+</Defs>

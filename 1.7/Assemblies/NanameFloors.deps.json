@@ -7,8 +7,20 @@
   "targets": {
     ".NETCoreApp,Version=v10.0": {
       "NanameFloors/1.0.0": {
+        "dependencies": {
+          "Lib.Harmony": "3.0.0-rc.10"
+        },
         "runtime": {
           "NanameFloors.dll": {}
+        }
+      },
+      "Lib.Harmony/3.0.0-rc.10": {
+        "runtime": {
+          "lib/net10.0/0Harmony.dll": {
+            "assemblyVersion": "3.0.0.0",
+            "fileVersion": "3.0.0.0",
+            "localPath": "0Harmony.dll"
+          }
         }
       }
     }
@@ -18,6 +30,13 @@
       "type": "project",
       "serviceable": false,
       "sha512": ""
+    },
+    "Lib.Harmony/3.0.0-rc.10": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-GNTzwHz5COj9ulxTzy7ivHKJhJbmORXDhV5jBHgJA3sRhI4lSCKfc8YeDknLXehH6TFvPF5vgZDdu8yw3ZuSRw==",
+      "path": "lib.harmony/3.0.0-rc.10",
+      "hashPath": "lib.harmony.3.0.0-rc.10.nupkg.sha512"
     }
   }
 }

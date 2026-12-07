@@ -23,4 +23,10 @@
     </ignoreConflictsWith>
   </KeyBindingDef>
   
+  <KeyBindingDef ParentName="NanameFloorsBase">
+    <defName>NAF_Designator_PaintCoverFloor</defName>
+    <label>paint cover floor</label>
+    <defaultKeyCodeA>LeftShift</defaultKeyCodeA>
+  </KeyBindingDef>
+  
 </Defs>

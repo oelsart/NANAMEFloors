@@ -3,6 +3,8 @@
   <NAF.and> and </NAF.and>
   <NAF.FloorShapes>Floor shapes</NAF.FloorShapes>
   
+  <NAF.PaintCoverFloor>Paint cover floor</NAF.PaintCoverFloor>
+  
   <NAF.Settings.AllowPlaceFloor>Allow placing floors under buildings. (Restart required)</NAF.Settings.AllowPlaceFloor>
   <NAF.Settings.ShowExtraGui>Show additional GUI from Naname Floors.</NAF.Settings.ShowExtraGui>
   <NAF.Settings.ButtonSize>Button Size</NAF.Settings.ButtonSize>

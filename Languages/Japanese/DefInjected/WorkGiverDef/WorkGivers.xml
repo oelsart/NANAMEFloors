@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  
+  <NAF_PaintCoverFloor.label>カバーフロアを塗る</NAF_PaintCoverFloor.label>
+  <NAF_PaintCoverFloor.gerund>を塗る</NAF_PaintCoverFloor.gerund>
+  <NAF_PaintCoverFloor.verb>に着色</NAF_PaintCoverFloor.verb>
+  
+  <NAF_RemovePaintCoverFloor.label>カバーフロアの色を除去する</NAF_RemovePaintCoverFloor.label>
+  <NAF_RemovePaintCoverFloor.gerund>から色を除去する</NAF_RemovePaintCoverFloor.gerund>
+  <NAF_RemovePaintCoverFloor.verb>を脱色</NAF_RemovePaintCoverFloor.verb>
+  
+</LanguageData>

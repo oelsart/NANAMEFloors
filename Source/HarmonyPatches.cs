@@ -173,8 +173,155 @@ public static class Patch_Designator_Place_SelectedProcessInput
   }
 }
 
+[HarmonyPatch(typeof(Designator_Paint), "AttachmentString", MethodType.Getter)]
+public static class Patch_Designator_Paint_AttachmentString
+{
+	public static void Postfix(Designator_Paint __instance, ref string __result)
+	{
+		if (__instance is Designator_PaintFloor)
+		{
+			__result += $"\n{NAF_DefOf.NAF_Designator_PaintCoverFloor.MainKeyLabel}: {"NAF.PaintCoverFloor".Translate()}";
+		}
+	}
+}
+
+[HarmonyPatch(typeof(Designator_PaintFloor), nameof(Designator_PaintFloor.CanDesignateCell))]
+public static class Patch_Designator_PaintFloor_CanDesignateCell
+{
+	public static void Postfix(Designator_PaintFloor __instance, IntVec3 c, ColorDef ___colorDef, ref AcceptanceReport __result)
+	{
+		if (!NAF_DefOf.NAF_Designator_PaintCoverFloor.IsDown)
+			return;
+
+		var map = __instance.Map;
+		if (!c.InBounds(map) || c.Fogged(map))
+			return;
+		
+		var edifice = c.GetEdifice(map);
+		if (edifice is { def: { Fillage: FillCategory.Full, passability: Traversability.Impassable } })
+			return;
+
+		if (map.terrainGrid.TerrainAt(c) is not BlendedTerrainDef blendedTerrainDef)
+		{
+			__result = false;
+			return;
+		}
+		
+		if (!blendedTerrainDef.CoverTerrain.isPaintable)
+		{
+			__result = "MessageMustDesignatePaintableFloors".Translate(___colorDef);
+			return;
+		}
+
+		if (map.terrainGrid.CoverColorAt(map, c) == ___colorDef)
+		{
+			__result = false;
+			return;
+		}
+		
+		if (map.designationManager.DesignationAt(c, DesignationDefOf.RemoveFloor) is not null)
+			return;
+		
+		__result = true;
+	}
+}
+
+[HarmonyPatch(typeof(Designator_PaintFloor), nameof(Designator_PaintFloor.DesignateSingleCell))]
+public static class Patch_Designator_PaintFloor_DesignateSingleCell
+{
+	public static bool Prefix(Designator_PaintFloor __instance, IntVec3 c, bool ___eyedropMode, ColorDef ___colorDef)
+	{
+		if (___eyedropMode)
+			return true;
+		
+		if (!NAF_DefOf.NAF_Designator_PaintCoverFloor.IsDown)
+			return true;
+
+		var map = __instance.Map;
+		if (map.terrainGrid.TerrainAt(c) is not BlendedTerrainDef)
+			return false;
+
+		if (DebugSettings.godMode)
+		{
+			map.terrainGrid.SetCoverTerrainColor(map, c, ___colorDef);
+			return false;
+		}
+		
+		map.designationManager.TryRemoveDesignation(c, NAF_DefOf.NAF_PaintCoverFloor);
+		map.designationManager.TryRemoveDesignation(c, NAF_DefOf.NAF_RemovePaintCoverFloor);
+		map.designationManager.AddDesignation(new Designation(c, NAF_DefOf.NAF_PaintCoverFloor, ___colorDef));
+		return false;
+	}
+}
+
+[HarmonyPatch(typeof(Designator_RemoveFloorPaint), nameof(Designator_RemoveFloorPaint.CanDesignateCell))]
+public static class Patch_Designator_RemoveFloorPaint_CanDesignateCell
+{
+	public static void Postfix(Designator_Cells __instance, IntVec3 c, ref AcceptanceReport __result)
+	{
+		if (!NAF_DefOf.NAF_Designator_PaintCoverFloor.IsDown)
+			return;
+
+		var map = __instance.Map;
+		if (!c.InBounds(map) || c.Fogged(map))
+			return;
+
+		if (map.terrainGrid.TerrainAt(c) is not BlendedTerrainDef ||
+		    map.designationManager.DesignationAt(c, NAF_DefOf.NAF_PaintCoverFloor) is not null)
+		{
+			__result = false;
+			return;
+		}
+
+		if (map.terrainGrid.CoverColorAt(map, c) is null)
+		{
+			__result = "MessageMustDesignatePainted".Translate();
+			return;
+		}
+		__result = true;
+	}
+}
+
+[HarmonyPatch(typeof(Designator_RemoveFloorPaint), nameof(Designator_RemoveFloorPaint.DesignateSingleCell))]
+public static class Patch_Designator_RemoveFloorPaint_DesignateSingleCell
+{
+	public static bool Prefix(Designator_Cells __instance, IntVec3 c)
+	{
+		if (!NAF_DefOf.NAF_Designator_PaintCoverFloor.IsDown)
+			return true;
+
+		var map = __instance.Map;
+		if (map.terrainGrid.TerrainAt(c) is not BlendedTerrainDef)
+			return false;
+
+		if (DebugSettings.godMode)
+			map.terrainGrid.SetCoverTerrainColor(map, c, null);
+		else
+			map.designationManager.AddDesignation(new Designation(c, NAF_DefOf.NAF_RemovePaintCoverFloor));
+		return false;
+	}
+}
+
+[HarmonyPatch(typeof(Designator_RemovePaint), nameof(Designator_RemovePaint.CanDesignateCell))]
+public static class Patch_Designator_RemovePaint_CanDesignateCell
+{
+	public static void Postfix(Designator_Cells __instance, IntVec3 c, ref AcceptanceReport __result)
+	{
+		Patch_Designator_RemoveFloorPaint_CanDesignateCell.Postfix(__instance, c, ref __result);
+	}
+}
+
+[HarmonyPatch(typeof(Designator_RemovePaint), nameof(Designator_RemovePaint.DesignateSingleCell))]
+public static class Patch_Designator_RemovePaint_DesignateSingleCell
+{
+	public static bool Prefix(Designator_Cells __instance, IntVec3 c)
+	{
+		return Patch_Designator_RemoveFloorPaint_DesignateSingleCell.Prefix(__instance, c);
+	}
+}
+
 [HarmonyPatch(typeof(TerrainGrid), "ExposeTerrainGrid")]
-public static class TerrainGrid_ExposeTerrainGrid_Patch
+public static class Patch_TerrainGrid_ExposeTerrainGrid
 {
   public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
   {
@@ -182,7 +329,7 @@ public static class TerrainGrid_ExposeTerrainGrid_Patch
       .MatchStartForward(
         CodeMatch.Calls(AccessTools.PropertyGetter(typeof(DefDatabase<TerrainDef>),
           nameof(DefDatabase<>.AllDefs))))
-      .InsertAfter(CodeInstruction.Call(typeof(TerrainGrid_ExposeTerrainGrid_Patch), nameof(ConcatDefs)))
+      .InsertAfter(CodeInstruction.Call(typeof(Patch_TerrainGrid_ExposeTerrainGrid), nameof(ConcatDefs)))
       .InstructionEnumeration();
   }
 
@@ -190,6 +337,33 @@ public static class TerrainGrid_ExposeTerrainGrid_Patch
   {
     return terrainDefs.Concat(DefDatabase<BlendedTerrainDef>.AllDefs);
   }
+}
+
+[HarmonyPatch(typeof(TerrainGrid), "ExposeColorGrid")]
+public static class Patch_TerrainGrid_ExposeColorGrid
+{
+	public static void Postfix(TerrainGrid __instance, Map ___map)
+	{
+		
+		var colorDefsByShortHash =
+			DefDatabase<ColorDef>.AllDefs.ToDictionary(allDef => allDef.shortHash);
+		MapExposeUtility.ExposeUshort(___map, Read, Write, "NAF_CoverColorGrid");
+		return;
+		
+		ushort Read(IntVec3 c)
+		{
+			return __instance.CoverColorAt(___map, c)?.shortHash ?? 0;
+		}
+		void Write(IntVec3 c, ushort val)
+		{
+			var colorDef = colorDefsByShortHash.TryGetValue(val);
+			if (colorDef is null && val != 0)
+			{
+				Log.Error($"Did not find color def with short hash {val} for cell {c}.");
+			}
+			__instance.SetCoverTerrainColor(___map, c, colorDef);
+		}
+	}
 }
 
 [HarmonyPatch(typeof(SectionLayer_Terrain), nameof(SectionLayer_Terrain.Regenerate))]
@@ -207,35 +381,6 @@ public static class Patch_SectionLayer_Terrain_Regenerate
       CodeInstruction.LoadLocal(6),
       new CodeInstruction(OpCodes.Ldnull),
       CodeInstruction.Call(typeof(BlendedTerrainUtil), nameof(BlendedTerrainUtil.GenerateCover))
-    ]);
-    return codes;
-  }
-}
-
-//斜め床の下のTerrainが着色されるのを防ぐためにisPaintableじゃなければGetColoredVersionをスキップするパッチ
-[HarmonyPatch(typeof(TerrainGrid), nameof(TerrainGrid.GetMaterial))]
-public static class Patch_TerrainGrid_GetMaterial
-{
-  public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,
-    ILGenerator generator)
-  {
-    var codes = instructions.ToList();
-    var m_GetColoredVersion = AccessTools.Method(typeof(Graphic), nameof(Graphic.GetColoredVersion));
-    var pos = codes.FindIndex(c => c.Calls(m_GetColoredVersion));
-    var label = generator.DefineLabel();
-    var label2 = generator.DefineLabel();
-
-    codes[pos].labels.Add(label);
-    codes[pos + 1].labels.Add(label2);
-    codes.InsertRange(pos,
-    [
-      new CodeInstruction(OpCodes.Ldarg_1),
-      new CodeInstruction(OpCodes.Ldfld, AccessTools.Field(typeof(TerrainDef), nameof(TerrainDef.isPaintable))),
-      new CodeInstruction(OpCodes.Brtrue_S, label),
-      new CodeInstruction(OpCodes.Pop),
-      new CodeInstruction(OpCodes.Pop),
-      new CodeInstruction(OpCodes.Pop),
-      new CodeInstruction(OpCodes.Br_S, label2)
     ]);
     return codes;
   }

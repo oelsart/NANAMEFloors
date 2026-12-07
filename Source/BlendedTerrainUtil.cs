@@ -9,6 +9,9 @@ namespace NanameFloors;
 
 public static class BlendedTerrainUtil
 {
+	private static readonly AccessTools.FieldRef<SectionLayer, Map> SectionLayer_map =
+		AccessTools.FieldRefAccess<SectionLayer, Map>("map");
+	
 	private static readonly Action<Def, Type, HashSet<ushort>> GiveShortHash =
 		(Action<Def, Type, HashSet<ushort>>)AccessTools.Method(typeof(ShortHashGiver), "GiveShortHash")
 			.CreateDelegate(typeof(Action<Def, Type, HashSet<ushort>>));
@@ -97,13 +100,16 @@ public static class BlendedTerrainUtil
 				case "waterDepthMaterial":
 					newTerr.waterDepthMaterial = baseTerrain.waterDepthMaterial;
 					break;
+				case "isPaintable":
+					newTerr.isPaintable = baseTerrain.isPaintable;
+					break;
 				default:
 				{
 					if (field.FieldType == typeof(float))
-						field.SetValue(newTerr, ((float)field.GetValue(baseTerrain) + (float)field.GetValue(coverTerrain)) / 2f);
+						field.SetValue(newTerr, ((float)field.GetValue(baseTerrain)! + (float)field.GetValue(coverTerrain)!) / 2f);
 					else if (field.FieldType == typeof(int))
 						field.SetValue(newTerr,
-							(int)Mathf.Round(((int)field.GetValue(baseTerrain) + (int)field.GetValue(coverTerrain)) / 2f));
+							(int)Mathf.Round(((int)field.GetValue(baseTerrain)! + (int)field.GetValue(coverTerrain)!) / 2f));
 					else field.SetValue(newTerr, field.GetValue(coverTerrain));
 					break;
 				}
@@ -253,14 +259,16 @@ public static class BlendedTerrainUtil
 	{
 		if (cellTerrain.def is not BlendedTerrainDef blendedTerrainDef) return;
 
+		var map =	SectionLayer_map(instance);
+		var coverCellTerrain = cellTerrain with { color = map.terrainGrid.CoverColorAt(map, intVec) };
 		material ??= blendedTerrainDef.CoverTerrain.dontRender
 			? MatBases.ShadowMask
 			: instance.IsWatergenLayer
 				? blendedTerrainDef.CoverWaterDepthMaterial
-				: GetMaterial(cellTerrain, blendedTerrainDef);
+				: GetMaterial(coverCellTerrain, blendedTerrainDef);
 		var subMesh = instance.GetSubMesh(material);
 		var y = AltitudeLayer.Terrain.AltitudeFor();
-		if (subMesh != null && AllowRenderingFor(cellTerrain.def))
+		if (subMesh != null && AllowRenderingFor(coverCellTerrain.def))
 		{
 			var count = subMesh.verts.Count;
 			var color = new Color(blendedTerrainDef.Rotation.AsInt / 255f, 1f, 1f, 1f);

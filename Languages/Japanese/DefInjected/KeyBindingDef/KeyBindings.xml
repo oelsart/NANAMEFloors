@@ -3,5 +3,6 @@
 
   <NAF_Designator_RotateLeft.label>反時計回りに回転</NAF_Designator_RotateLeft.label>
   <NAF_Designator_RotateRight.label>時計回りに回転</NAF_Designator_RotateRight.label>
+  <NAF_Designator_PaintCoverFloor.label>カバー床を塗る</NAF_Designator_PaintCoverFloor.label>
   
 </LanguageData>
