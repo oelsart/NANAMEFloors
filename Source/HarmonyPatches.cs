@@ -356,8 +356,11 @@ public static class Patch_TerrainGrid_ExposeColorGrid
 		}
 		void Write(IntVec3 c, ushort val)
 		{
+			if (val == 0)
+				return;
+
 			var colorDef = colorDefsByShortHash.TryGetValue(val);
-			if (colorDef is null && val != 0)
+			if (colorDef is null)
 			{
 				Log.Error($"Did not find color def with short hash {val} for cell {c}.");
 			}
