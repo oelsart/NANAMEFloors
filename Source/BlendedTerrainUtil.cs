@@ -248,8 +248,7 @@ public static class BlendedTerrainUtil
 			get
 			{
 				var type = layer.GetType();
-				return type.SameOrSubclassOf(SectionLayer_Watergen) ||
-				       AsAboveSoBelow.Active && type == AsAboveSoBelow.SectionLayer_ABBelowWatergen;
+				return type.SameOrSubclassOf(SectionLayer_Watergen);
 			}
 		}
 	}

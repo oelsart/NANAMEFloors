@@ -21,9 +21,6 @@ internal class HarmonyPatches
     var harmony = new Harmony("com.harmony.rimworld.nanamefloors");
     var assembly = Assembly.GetExecutingAssembly();
     harmony.PatchAllUncategorized(assembly);
-    
-    if (AsAboveSoBelow.Active)
-	    harmony.PatchCategory(assembly, AsAboveSoBelow.PatchCategory);
   }
 }
 
